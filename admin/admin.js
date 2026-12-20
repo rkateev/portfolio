@@ -16,7 +16,7 @@ function draw(){
  const img=document.createElement('img')
  img.alt=''
  const temp=files.get(path)
- img.src=temp?URL.createObjectURL(temp):new URL(path,siteURL).href
+ img.src=temp?URL.createObjectURL(temp):new URL(path,siteURL).href+(path.startsWith('media/')?'?preview=2':'')
  if(temp)img.onload=()=>URL.revokeObjectURL(img.src)
  img.onerror=()=>img.remove();row.append(img)
  }
@@ -39,17 +39,20 @@ async function thumbnail(f){
  const url=URL.createObjectURL(f),v=document.createElement('video')
  let timer
  try{
- v.muted=true;v.playsInline=true
+ v.muted=true;v.playsInline=true;v.preload="auto"
  await new Promise((resolve,reject)=>{
  timer=setTimeout(reject,8000)
- v.onerror=reject;v.onloadedmetadata=()=>v.currentTime=Math.min(.15,v.duration/2)
+ v.onerror=reject;v.onloadeddata=()=>v.currentTime=v.duration*.3
  v.onseeked=resolve;v.src=url
  })
  const c=document.createElement('canvas'),scale=Math.min(1,850/Math.max(v.videoWidth,v.videoHeight))
  c.width=v.videoWidth*scale;c.height=v.videoHeight*scale
- c.getContext('2d').drawImage(v,0,0,c.width,c.height)
+ const ctx=c.getContext('2d')
+ ctx.drawImage(v,0,0,c.width,c.height)
+ const pixels=ctx.getImageData(0,0,c.width,c.height).data
+ if(!pixels.some((val,i)=>i%4!==3&&val>30))return
  const blob=await new Promise(r=>c.toBlob(r,'image/webp',.82))
- if(blob)return local(new File([blob],'preview.webp',{type:blob.type}),/\.webp$/)
+ if(blob)return local(new File([blob],blob.type==='image/webp'?'preview.webp':'preview.png',{type:blob.type}),/\.(webp|png)$/)
  }catch{}finally{clearTimeout(timer);URL.revokeObjectURL(url)}
 }
 $('add').onsubmit=async e=>{
@@ -67,7 +70,7 @@ $('add').onsubmit=async e=>{
  }
  if(editing)Object.assign(editing,item)
  else{p.items=p.items.filter(x=>!x.demo);p.items.push(item)}
- reset();draw();change();$('notice').textContent='Список обновлён. Нажмите «Опубликовать», чтобы обновить сайт.'
+ reset();draw();change();$('notice').textContent=f&&!item.poster?'Не удалось создать превью. Нажмите «Изменить» и выберите обложку вручную.':'Список обновлён. Нажмите «Опубликовать», чтобы обновить сайт.'
  }catch(err){$('notice').textContent=err.message}
 }
 const siteURL='https://rkateev.github.io/portfolio/',mac=location.hostname==='127.0.0.1'
@@ -150,7 +153,8 @@ $('save').onclick=async()=>{
  head=commit.sha;dirty=false;files.clear();pOriginal=new Set(paths)
  for(const entry of tree)if(entry.sha===null)existing.delete(entry.path);else existing.add(entry.path)
  $('site').href=siteURL+'?v='+head.slice(0,8)
- status('Изменения сохранены. GitHub Pages обновит сайт через несколько минут.')
+ status('Сохранено. Жду обновления сайта…')
+ checkPublished(head,tree[tree.length-1].content)
  }catch(e){$('status').textContent=e.message}
  finally{busy=false;$('controls').disabled=$('exit').disabled=false;$('save').disabled=!dirty}
 }
@@ -158,4 +162,19 @@ let pOriginal=new Set()
 if(mac){
  key=location.hash.slice(1);history.replaceState(null,'',location.pathname)
  $('login').hidden=true;login()
+}
+
+async function checkPublished(version,expected){
+ for(let n=0;n<18;n++){
+  await new Promise(r=>setTimeout(r,10000))
+  if(version!==head||dirty||busy)return
+  try{
+   const r=await fetch(siteURL+'data.js?check='+Date.now(),{cache:'no-store',credentials:'omit'})
+   if(r.ok&&(await r.text()).trim()===expected.trim()){
+    if(version===head&&!dirty&&!busy)$('status').textContent='Опубликовано. Нажмите «Открыть сайт» для просмотра.'
+    return
+   }
+  }catch{}
+ }
+ if(version===head&&!dirty&&!busy)$('status').textContent='Сохранено. Публикация пока не подтверждена. Проверьте сайт через несколько минут.'
 }
