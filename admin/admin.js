@@ -5,7 +5,7 @@ let editing=null,dir,dirty=false
 function change(){dirty=true;$('save').disabled=false;$('status').textContent='Есть несохранённые изменения.'}
 $('controls').oninput=change
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
-function reset(){editing=null;$('add').reset();$('cancel').hidden=true;$('formTitle').textContent='Новое видео';$('submit').textContent='Добавить в список';$('notice').textContent=''}
+function reset(){editing=null;$('add').reset();$('cancel').hidden=false;$('formTitle').textContent='Новое видео';$('submit').textContent='Добавить в список';$('notice').textContent=''}
 $('cancel').onclick=reset
 function draw(){
  $('list').replaceChildren()
@@ -58,7 +58,7 @@ $('add').onsubmit=async e=>{
  const f=$('file').files[0],img=$('poster').files[0],src=f?local(f,/\.(mp4|webm)$/i):$('url').value.trim()
  if(src.startsWith('media/')&&!files.has(src)&&!existing.has(src))throw Error('Выберите файл на устройстве.')
  resolveMedia(src)
- const item={title:$('title').value.trim(),tag:$('tag').value.trim(),src,poster:img?local(img,/\.(jpe?g|webp|png)$/i):editing?.poster}
+ const item={title:$('title').value.trim(),tag:$('tag').value.trim(),src,poster:img?local(img,/\.(jpe?g|webp|png)$/i):(src===editing?.src?editing.poster:undefined)}
  if(!item.title)throw Error('Введите название.')
  if(f&&!img){
  $('controls').disabled=true;$('save').disabled=true;

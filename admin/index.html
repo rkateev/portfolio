@@ -12,21 +12,21 @@
 <details><summary>Как подключить другое устройство</summary>
 <p>В аккаунте владельца <a href="https://github.com/settings/personal-access-tokens/new?name=Portfolio+editor&amp;contents=write" target="_blank" rel="noopener">создайте fine-grained token ↗</a>. Выберите Only select repositories → portfolio. В Repository permissions дайте Contents → Read and write. Metadata добавится автоматически.</p>
 <p>Ключ даёт доступ к изменению сайта. Храните его в менеджере паролей. Редактор отправляет ключ только в GitHub API и держит его в памяти до выхода или обновления страницы.</p></details></section>
-<div id="panel" hidden><h1>Моё портфолио</h1><div id="state"></div><fieldset id="controls">
-<section><h2>Профиль</h2>
-<label>Имя или творческий псевдоним<input id="name" maxlength="65"></label>
-<label>Почта для связи<input id="email" type="email"></label>
-<label>Telegram · @username<input id="telegram"></label>
-<label>Коротко о себе · RU<textarea id="ru" maxlength="240"></textarea></label>
-<label>Коротко о себе · EN<textarea id="en" maxlength="240"></textarea></label></section>
-<section><h2>Работы</h2><p>Первая работа открывается с главной кнопки. Демо исчезнут при добавлении первого видео.</p><p>Файлы публикуются открыто. Снятие работы с сайта не удаляет файл из истории GitHub.</p><div id="list"></div>
+<div id="panel" hidden><nav><h1>Моё портфолио</h1><a href="#profile">Профиль ↓</a></nav><div id="state"></div><fieldset id="controls">
+<section><nav><h2>Работы</h2><a href="#add">＋ Добавить видео</a></nav><p>Первая работа открывается с главной кнопки. Демо исчезнут при добавлении первого видео.</p><p>Файлы публикуются открыто. Снятие работы с сайта не удаляет файл из истории GitHub.</p><div id="list"></div>
 <form id="add"><h2 id="formTitle">Новое видео</h2>
 <label>Название<input id="title" required maxlength="120"></label>
 <label>Категория или ваша роль<input id="tag" placeholder="AI direction · Editing"></label>
 <label>Ссылка YouTube, Vimeo или прямая ссылка на MP4/WebM<input id="url" placeholder="https://…"></label>
 <label>Или файл с устройства · MP4 / WebM до 95 МиБ<input type="file" id="file" accept=".mp4,.webm"></label>
 <label>Обложка · по желанию, особенно для Vimeo<input type="file" id="poster" accept=".jpg,.jpeg,.png,.webp"></label>
-<button class="primary" id="submit">Добавить в список</button> <button type="button" id="cancel" hidden>Отмена</button><output id="notice"></output></form></section>
+<button class="primary" id="submit">Добавить в список</button> <button type="button" id="cancel">Отмена</button><output id="notice"></output></form></section>
 
+<section><h2 id="profile">Профиль</h2>
+<label>Имя или творческий псевдоним<input id="name" maxlength="65"></label>
+<label>Почта для связи<input id="email" type="email"></label>
+<label>Telegram · @username<input id="telegram"></label>
+<label>Коротко о себе · RU<textarea id="ru" maxlength="240"></textarea></label>
+<label>Коротко о себе · EN<textarea id="en" maxlength="240"></textarea></label></section>
 </fieldset><div class="bar"><output id="status" aria-live="polite"></output><button id="save" class="primary" disabled>Опубликовать</button></div></div>
 <script src="../media.js"></script><script src="admin.js"></script></html>
